@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ตารางชุดโรงเรียน 🎒</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=Kanit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #06C755;
+    --green-dark: #05a847;
+    --green-light: #e8faf0;
+    --navy: #1a2340;
+    --navy-mid: #2d3a5e;
+    --gold: #f5c842;
+    --cream: #fdfaf3;
+    --text: #1a2340;
+    --muted: #7a8299;
+    --card-bg: #ffffff;
+    --border: #e8eaf2;
+    --shadow: 0 4px 20px rgba(26,35,64,0.08);
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+    color: white;
+    padding: 28px 20px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: rgba(6,199,85,0.15);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; left: -20px;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: rgba(245,200,66,0.1);
+  }
+  .header-icon { font-size: 36px; margin-bottom: 6px; }
+  .header h1 {
+    font-family: 'Kanit', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .header p {
+    font-size: 13px;
+    opacity: 0.7;
+    margin-top: 4px;
+  }
+
+  /* ===== TABS ===== */
+  .tabs {
+    display: flex;
+    background: white;
+    border-bottom: 2px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .tab {
+    flex: 1;
+    padding: 14px 8px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    color: var(--navy);
+    border-bottom-color: var(--green);
+  }
+  .tab .tab-icon { display: block; font-size: 18px; margin-bottom: 2px; }
+
+  /* ===== CONTENT ===== */
+  .content { padding: 16px; max-width: 480px; margin: 0 auto; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ===== CARD ===== */
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .card-title {
+    font-family: 'Kanit', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ===== UNIFORM TYPES ===== */
+  .uniform-list { display: flex; flex-direction: column; gap: 10px; }
+  .uniform-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--green-light);
+    border: 1.5px solid #c5f0d8;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .uniform-item:hover { border-color: var(--green); }
+  .uniform-emoji { font-size: 26px; }
+  .uniform-info { flex: 1; }
+  .uniform-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--navy);
+  }
+  .uniform-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .uniform-color-dot {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+  .edit-btn {
+    background: none;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 6px;
+    color: var(--muted);
+  }
+  .edit-btn:hover { background: #f0f0f0; }
+
+  /* Add uniform button */
+  .add-btn {
+    width: 100%;
+    padding: 12px;
+    border: 2px dashed #c5d0e0;
+    border-radius: 12px;
+    background: none;
+    color: var(--muted);
+    font-size: 14px;
+    font-family: 'Sarabun', sans-serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .add-btn:hover { border-color: var(--green); color: var(--green); }
+
+  /* ===== SCHEDULE GRID ===== */
+  .day-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .day-row:last-child { border-bottom: none; }
+  .day-label {
+    width: 40px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .day-name {
+    font-size: 12px;
+    color: #aab;
+    margin-top: 1px;
+  }
+  .day-select {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 13px;
+    background: white;
+    color: var(--text);
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a8299' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 28px;
+  }
+  .day-select:focus { outline: none; border-color: var(--green); }
+  .day-badge {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  /* ===== TODAY HIGHLIGHT ===== */
+  .today-card {
+    background: linear-gradient(135deg, var(--navy) 0%, #2d4a8e 100%);
+    color: white;
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .today-card::after {
+    content: '🏫';
+    position: absolute;
+    right: 16px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 48px;
+    opacity: 0.2;
+  }
+  .today-label {
+    font-size: 12px;
+    opacity: 0.7;
+    margin-bottom: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .today-day { font-family: 'Kanit', sans-serif; font-size: 18px; font-weight: 700; }
+  .today-uniform {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .today-emoji { font-size: 38px; }
+  .today-uniform-name { font-family: 'Kanit', sans-serif; font-size: 20px; font-weight: 700; }
+  .today-uniform-desc { font-size: 13px; opacity: 0.7; margin-top: 2px; }
+
+  /* ===== WEEKLY PREVIEW ===== */
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .week-day {
+    text-align: center;
+    padding: 10px 4px;
+    border-radius: 10px;
+    background: #f5f7fc;
+    border: 1.5px solid transparent;
+  }
+  .week-day.today-col {
+    background: var(--green-light);
+    border-color: var(--green);
+  }
+  .week-day-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .week-day.today-col .week-day-name { color: var(--green-dark); }
+  .week-day-emoji { font-size: 22px; }
+  .week-day-label {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.2;
+  }
+
+  /* ===== LINE SETTINGS ===== */
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .form-label span { font-weight: 400; color: var(--muted); font-size: 12px; }
+  .form-input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: white;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { outline: none; border-color: var(--green); }
+  .form-input::placeholder { color: #bbb; }
+
+  .time-row { display: flex; gap: 10px; }
+  .time-row .form-group { flex: 1; }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-info .toggle-title { font-size: 14px; font-weight: 600; }
+  .toggle-info .toggle-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .toggle {
+    position: relative;
+    width: 46px; height: 26px;
+    flex-shrink: 0;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #d0d5e0;
+    border-radius: 26px;
+    transition: 0.3s;
+  }
+  .toggle-slider::before {
+    content: '';
+    position: absolute;
+    height: 20px; width: 20px;
+    left: 3px; top: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.3s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+  .toggle input:checked + .toggle-slider { background: var(--green); }
+  .toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    font-family: 'Kanit', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary {
+    background: var(--green);
+    color: white;
+  }
+  .btn-primary:hover { background: var(--green-dark); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-secondary {
+    background: white;
+    color: var(--navy);
+    border: 1.5px solid var(--border);
+    margin-top: 10px;
+  }
+  .btn-secondary:hover { border-color: var(--navy); }
+
+  /* ===== STATUS ===== */
+  .status-box {
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-top: 10px;
+    display: none;
+  }
+  .status-box.success {
+    background: var(--green-light);
+    color: #068a40;
+    border: 1px solid #b0e8c8;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .status-box.error {
+    background: #fff0f0;
+    color: #c0392b;
+    border: 1px solid #f5c0bb;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 20px 20px 0 0;
+    padding: 24px 20px;
+    width: 100%;
+    max-width: 480px;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .modal-title {
+    font-family: 'Kanit', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .modal-close {
+    margin-left: auto;
+    background: #f0f0f0;
+    border: none;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  /* ===== EMOJI PICKER ===== */
+  .emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .emoji-opt {
+    font-size: 24px;
+    padding: 8px;
+    text-align: center;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border: 2px solid transparent;
+  }
+  .emoji-opt:hover { background: var(--green-light); }
+  .emoji-opt.selected { border-color: var(--green); background: var(--green-light); }
+
+  /* ===== COLORS ===== */
+  .color-picker {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .color-opt {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .color-opt:hover { transform: scale(1.15); }
+  .color-opt.selected { border-color: var(--navy); transform: scale(1.15); }
+
+  /* ===== HELP ===== */
+  .help-step {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 14px;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step-text { font-size: 13px; line-height: 1.5; color: var(--text); }
+  .step-text strong { color: var(--navy); }
+  .step-text a { color: var(--green-dark); }
+
+  .info-box {
+    background: #fff8e6;
+    border: 1px solid #f5d87a;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: #7a5c00;
+    line-height: 1.5;
+    margin-top: 10px;
+  }
+
+  /* ===== BADGE ===== */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-green { background: var(--green-light); color: var(--green-dark); }
+  .badge-navy { background: #e8eaf8; color: var(--navy); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">👔</div>
+  <h1>ตารางชุดโรงเรียน</h1>
+  <p>School Uniform Scheduler + Line แจ้งเตือน</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('home')">
+    <span class="tab-icon">🏠</span>วันนี้
+  </div>
+  <div class="tab" onclick="switchTab('schedule')">
+    <span class="tab-icon">📅</span>ตาราง
+  </div>
+  <div class="tab" onclick="switchTab('uniforms')">
+    <span class="tab-icon">👕</span>ชุด
+  </div>
+  <div class="tab" onclick="switchTab('line')">
+    <span class="tab-icon">💬</span>Line
+  </div>
+</div>
+
+<!-- ===== HOME ===== -->
+<div id="sec-home" class="section active content">
+
+  <div class="today-card" id="todayCard">
+    <div class="today-label">📅 วันนี้</div>
+    <div class="today-day" id="todayDayTh">—</div>
+    <div class="today-uniform">
+      <div class="today-emoji" id="todayEmoji">—</div>
+      <div>
+        <div class="today-uniform-name" id="todayUniformName">กำลังโหลด...</div>
+        <div class="today-uniform-desc" id="todayUniformDesc"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📆 สัปดาห์นี้</div>
+    <div class="week-grid" id="weekGrid"></div>
+  </div>
+
+  <div class="card" style="padding:14px 18px;">
+    <div class="card-title" style="margin-bottom:8px;">👧👦 ชุดวันนี้ทุกคน</div>
+    <div id="allChildrenToday"></div>
+  </div>
+
+  <button class="btn btn-primary" onclick="sendLineNow()">
+    <span>💬</span> ส่งแจ้งเตือน Line ตอนนี้
+  </button>
+  <div class="status-box" id="homeStatus"></div>
+
+</div>
+
+<!-- ===== SCHEDULE ===== -->
+<div id="sec-schedule" class="section content">
+
+  <div style="display:flex;gap:8px;margin-bottom:12px;" id="childTabs"></div>
+
+  <div class="card">
+    <div class="card-title" id="scheduleCardTitle">📅 กำหนดชุดแต่ละวัน</div>
+    <div id="dayRows"></div>
+  </div>
+
+  <button class="btn btn-primary" onclick="saveSchedule()">
+    <span>💾</span> บันทึกตาราง
+  </button>
+  <div class="status-box" id="scheduleStatus"></div>
+
+</div>
+
+<!-- ===== UNIFORMS ===== -->
+<div id="sec-uniforms" class="section content">
+
+  <div class="card">
+    <div class="card-title">👕 ประเภทชุดนักเรียน</div>
+    <div class="uniform-list" id="uniformList"></div>
+    <button class="add-btn" onclick="openAddUniform()">
+      ＋ เพิ่มชุดใหม่
+    </button>
+  </div>
+
+</div>
+
+<!-- ===== LINE ===== -->
+<div id="sec-line" class="section content">
+
+  <div class="card">
+    <div class="card-title">🔑 ตั้งค่า Line Bot</div>
+
+    <div class="form-group">
+      <label class="form-label">Channel Access Token <span>(จาก LINE Developers Console)</span></label>
+      <input class="form-input" type="password" id="lineToken" placeholder="eyJhbGciOiJIUzI1NiJ9..." />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">User ID หรือ Group ID <span>(ปลายทางรับข้อความ)</span></label>
+      <input class="form-input" type="text" id="lineUserId" placeholder="Uxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">ชื่อเด็ก / กลุ่มครอบครัว <span>(แสดงในข้อความ)</span></label>
+      <input class="form-input" type="text" id="childName" placeholder="เช่น น้องโอม, กลุ่มครอบครัว" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">🔗 Google Apps Script Proxy URL</label>
+      <input class="form-input" type="text" id="proxyUrl" placeholder="https://script.google.com/macros/s/xxxxx/exec" />
+      <div style="margin-top:6px;padding:8px 10px;background:#fff8e6;border:1px solid #f5d87a;border-radius:8px;font-size:12px;color:#7a5c00;line-height:1.5;">
+        ⚡ วาง URL ที่ได้หลัง Deploy จาก Google Apps Script เพื่อแก้ปัญหา CORS
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⏰ ตั้งเวลาแจ้งเตือน</div>
+
+    <div class="time-row">
+      <div class="form-group">
+        <label class="form-label">เวลา (ชั่วโมง)</label>
+        <input class="form-input" type="number" id="notifyHour" value="6" min="0" max="23" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">เวลา (นาที)</label>
+        <input class="form-input" type="number" id="notifyMin" value="30" min="0" max="59" />
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div class="toggle-title">แจ้งเตือนวันจันทร์–ศุกร์</div>
+        <div class="toggle-sub">ส่งทุกวันทำการโดยอัตโนมัติ</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="toggleWeekday" checked>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div class="toggle-title">แจ้งเตือนวันเสาร์–อาทิตย์</div>
+        <div class="toggle-sub">สำหรับโรงเรียนที่เรียนวันเสาร์</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="toggleWeekend">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="saveLineConfig()">
+    <span>💾</span> บันทึกการตั้งค่า
+  </button>
+  <button class="btn btn-secondary" onclick="testSend()">
+    <span>🧪</span> ทดสอบส่ง Line ตอนนี้
+  </button>
+  <div class="status-box" id="lineStatus"></div>
+
+  <div class="card" style="margin-top:14px;">
+    <div class="card-title">📖 วิธีรับ Token + User ID</div>
+    <div class="help-step">
+      <div class="step-num">1</div>
+      <div class="step-text">ไปที่ <strong>LINE Developers Console</strong><br><a href="https://developers.line.biz" target="_blank">developers.line.biz</a> → เข้าสู่ระบบ</div>
+    </div>
+    <div class="help-step">
+      <div class="step-num">2</div>
+      <div class="step-text">สร้าง <strong>Provider</strong> และ <strong>Messaging API Channel</strong> ใหม่ (ฟรี)</div>
+    </div>
+    <div class="help-step">
+      <div class="step-num">3</div>
+      <div class="step-text">ไปที่แท็บ <strong>Messaging API</strong> → คัดลอก <strong>Channel access token</strong></div>
+    </div>
+    <div class="help-step">
+      <div class="step-num">4</div>
+      <div class="step-text">เพิ่มเพื่อน Bot แล้วส่งข้อความ จากนั้นดู <strong>User ID</strong> ใน Webhook หรือใช้ LINE@ Manager</div>
+    </div>
+    <div class="info-box">
+      ⚠️ ข้อมูล Token จะเก็บในเครื่องของคุณเท่านั้น (localStorage) ไม่ส่งไปที่ใดทั้งสิ้น ยกเว้นเมื่อส่งข้อความไปยัง LINE API โดยตรง
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== MODAL: Add/Edit Uniform ===== -->
+<div class="modal-overlay" id="uniformModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modalTitleText">➕ เพิ่มชุดใหม่</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">ชื่อชุด</label>
+      <input class="form-input" type="text" id="uniName" placeholder="เช่น ชุดนักเรียน, ชุด PE" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">รายละเอียด</label>
+      <input class="form-input" type="text" id="uniDesc" placeholder="เช่น เสื้อขาว กางเกงดำ" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">ไอคอน</label>
+      <div class="emoji-grid" id="emojiPicker"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">สีประจำชุด</label>
+      <div class="color-picker" id="colorPicker"></div>
+    </div>
+
+    <input type="hidden" id="editingIndex" value="-1" />
+    <button class="btn btn-primary" onclick="saveUniform()">
+      <span>✅</span> บันทึก
+    </button>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+const EMOJI_OPTIONS = ['👔','👕','🎽','🧥','👗','👚','🩳','🥋','⚽','🏃','🎒','✏️','📚','🏫'];
+const COLOR_OPTIONS = ['#1a2340','#2563eb','#16a34a','#dc2626','#d97706','#7c3aed','#be185d','#0891b2','#374151','#065f46'];
+const DAY_NAMES_TH = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์'];
+const DAY_SHORT = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+
+const DEFAULT_UNIFORMS = [
+  { name: 'ชุดนักเรียน',  desc: 'เสื้อขาว กางเกง/กระโปรงดำ', emoji: '👔', color: '#1a2340' },
+  { name: 'ชุดพลศึกษา',  desc: 'เสื้อกีฬา กางเกงวอร์ม',       emoji: '🎽', color: '#16a34a' },
+  { name: 'ชุดลูกเสือ',  desc: 'ชุดลูกเสือ / เนตรนารี',        emoji: '🎒', color: '#d97706' },
+  { name: 'ชุดลายดอก',   desc: 'เสื้อลายดอก กางเกง/กระโปรง',  emoji: '🌸', color: '#be185d' },
+];
+
+// children: array of { name, schedule }
+// schedule: 0=อา,1=จ,2=อ,3=พ,4=พฤ,5=ศ,6=ส  idx→uniforms, -1=หยุด
+const DEFAULT_CHILDREN = [
+  { name: 'น้องของขวัญ', schedule: { 1:1, 2:0, 3:2, 4:0, 5:3, 6:-1, 0:-1 } },
+  { name: 'น้องขนมหวาน', schedule: { 1:0, 2:1, 3:0, 4:2, 5:0, 6:-1, 0:-1 } },
+];
+
+const DEFAULT_LINE_CONFIG = { hour: 6, min: 30, weekday: true, weekend: false };
+
+let uniforms = JSON.parse(localStorage.getItem('uniforms') || 'null') || DEFAULT_UNIFORMS;
+let children = JSON.parse(localStorage.getItem('children') || 'null') || DEFAULT_CHILDREN;
+// compat
+let schedule = children[0].schedule;
+let lineConfig = Object.assign({}, DEFAULT_LINE_CONFIG, JSON.parse(localStorage.getItem('lineConfig') || '{}'));
+
+// ===== INIT =====
+function init() {
+  // migrate old schedule data
+  if (!localStorage.getItem('children') && localStorage.getItem('schedule')) {
+    const oldSched = JSON.parse(localStorage.getItem('schedule'));
+    children[0].schedule = oldSched;
+    localStorage.setItem('children', JSON.stringify(children));
+  }
+  renderToday();
+  renderWeekGrid();
+  renderChildTabs();
+  renderDayRows();
+  renderUniformList();
+  loadLineConfig();
+}
+
+// ===== TODAY =====
+function renderToday() {
+  const now = new Date();
+  const dow = now.getDay();
+  document.getElementById('todayDayTh').textContent = `วัน${DAY_NAMES_TH[dow]}ที่ ${now.getDate()} ${getMonthTh(now.getMonth())} ${now.getFullYear() + 543}`;
+
+  // Show first child in today card
+  const firstChild = children[0];
+  const uniIdx = firstChild.schedule[dow];
+  if (uniIdx === -1 || uniIdx === undefined || !uniforms[uniIdx]) {
+    document.getElementById('todayEmoji').textContent = '🏠';
+    document.getElementById('todayUniformName').textContent = 'วันหยุด';
+    document.getElementById('todayUniformDesc').textContent = 'ไม่มีการเรียน';
+  } else {
+    const uni = uniforms[uniIdx];
+    document.getElementById('todayEmoji').textContent = uni.emoji;
+    document.getElementById('todayUniformName').textContent = uni.name;
+    document.getElementById('todayUniformDesc').textContent = uni.desc;
+  }
+
+  // Show all children below
+  const allBox = document.getElementById('allChildrenToday');
+  if (allBox) {
+    allBox.innerHTML = children.map(child => {
+      const idx = child.schedule[dow];
+      const uni = (idx >= 0 && uniforms[idx]) ? uniforms[idx] : null;
+      return `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
+        <div style="font-size:24px;">${uni ? uni.emoji : '🏠'}</div>
+        <div>
+          <div style="font-weight:600;font-size:14px;">${child.name}</div>
+          <div style="font-size:12px;color:var(--muted);">${uni ? uni.name + ' — ' + uni.desc : 'วันหยุด'}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function getMonthTh(m) {
+  const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  return months[m];
+}
+
+function renderWeekGrid() {
+  const today = new Date().getDay();
+  const grid = document.getElementById('weekGrid');
+  const weekDays = [1,2,3,4,5]; // จ-ศ
+  grid.innerHTML = weekDays.map(dow => {
+    const uniIdx = schedule[dow];
+    const isToday = dow === today;
+    let emoji = '🏠', label = 'หยุด';
+    if (uniIdx >= 0 && uniforms[uniIdx]) {
+      emoji = uniforms[uniIdx].emoji;
+      label = uniforms[uniIdx].name;
+    }
+    return `<div class="week-day ${isToday ? 'today-col' : ''}">
+      <div class="week-day-name">${DAY_SHORT[dow]}</div>
+      <div class="week-day-emoji">${emoji}</div>
+      <div class="week-day-label">${label}</div>
+    </div>`;
+  }).join('');
+}
+
+// ===== SCHEDULE =====
+let currentChildIdx = 0;
+
+function renderChildTabs() {
+  const tabs = document.getElementById('childTabs');
+  if (!tabs) return;
+  tabs.innerHTML = children.map((c, i) => `
+    <button onclick="switchChild(${i})" style="
+      flex:1; padding:10px; border-radius:10px; border:2px solid ${i===currentChildIdx?'var(--green)':'var(--border)'};
+      background:${i===currentChildIdx?'var(--green-light)':'white'};
+      color:${i===currentChildIdx?'var(--green-dark)':'var(--muted)'};
+      font-family:'Sarabun',sans-serif; font-size:13px; font-weight:600; cursor:pointer;">
+      ${i===currentChildIdx?'✅ ':''} ${c.name}
+    </button>
+  `).join('');
+  document.getElementById('scheduleCardTitle').textContent = `📅 ชุด${children[currentChildIdx].name}`;
+}
+
+function switchChild(i) {
+  currentChildIdx = i;
+  renderChildTabs();
+  renderDayRows();
+}
+
+function renderDayRows() {
+  const sched = children[currentChildIdx].schedule;
+  const container = document.getElementById('dayRows');
+  const days = [1,2,3,4,5,6,0];
+  container.innerHTML = days.map(dow => {
+    const opts = [
+      '<option value="-1">🏠 ไม่มีเรียน</option>',
+      ...uniforms.map((u,i) => `<option value="${i}">${u.emoji} ${u.name}</option>`)
+    ].join('');
+    const uniIdx = sched[dow];
+    const badge = (uniIdx >= 0 && uniforms[uniIdx]) ? uniforms[uniIdx].emoji : '🏠';
+    return `<div class="day-row">
+      <div class="day-label">
+        <div style="font-size:15px;font-weight:700;">${DAY_SHORT[dow]}</div>
+        <div class="day-name">${DAY_NAMES_TH[dow]}</div>
+      </div>
+      <div class="day-badge" id="badge-${dow}">${badge}</div>
+      <select class="day-select" id="sel-${dow}" onchange="updateBadge(${dow})">
+        ${opts}
+      </select>
+    </div>`;
+  }).join('');
+  days.forEach(dow => {
+    const el = document.getElementById(`sel-${dow}`);
+    if (el) el.value = String(sched[dow] ?? -1);
+  });
+}
+
+function updateBadge(dow) {
+  const val = parseInt(document.getElementById(`sel-${dow}`).value);
+  const badge = document.getElementById(`badge-${dow}`);
+  badge.textContent = (val >= 0 && uniforms[val]) ? uniforms[val].emoji : '🏠';
+}
+
+function saveSchedule() {
+  [1,2,3,4,5,6,0].forEach(dow => {
+    const el = document.getElementById(`sel-${dow}`);
+    if (el) children[currentChildIdx].schedule[dow] = parseInt(el.value);
+  });
+  localStorage.setItem('children', JSON.stringify(children));
+  renderToday();
+  renderWeekGrid();
+  showStatus('scheduleStatus', 'success', `✅ บันทึกตาราง${children[currentChildIdx].name}เรียบร้อย!`);
+}
+
+// ===== UNIFORMS =====
+function renderUniformList() {
+  const list = document.getElementById('uniformList');
+  list.innerHTML = uniforms.map((u, i) => `
+    <div class="uniform-item">
+      <div class="uniform-emoji">${u.emoji}</div>
+      <div class="uniform-info">
+        <div class="uniform-name">${u.name}</div>
+        <div class="uniform-desc">${u.desc}</div>
+      </div>
+      <div class="uniform-color-dot" style="background:${u.color}"></div>
+      <button class="edit-btn" onclick="openEditUniform(${i})">✏️</button>
+      ${uniforms.length > 1 ? `<button class="edit-btn" onclick="deleteUniform(${i})">🗑️</button>` : ''}
+    </div>
+  `).join('');
+}
+
+let selectedEmoji = '👔';
+let selectedColor = '#1a2340';
+
+function openAddUniform() {
+  document.getElementById('modalTitleText').textContent = '➕ เพิ่มชุดใหม่';
+  document.getElementById('uniName').value = '';
+  document.getElementById('uniDesc').value = '';
+  document.getElementById('editingIndex').value = '-1';
+  selectedEmoji = '👔';
+  selectedColor = '#1a2340';
+  renderEmojiPicker();
+  renderColorPicker();
+  document.getElementById('uniformModal').classList.add('open');
+}
+
+function openEditUniform(i) {
+  const u = uniforms[i];
+  document.getElementById('modalTitleText').textContent = '✏️ แก้ไขชุด';
+  document.getElementById('uniName').value = u.name;
+  document.getElementById('uniDesc').value = u.desc;
+  document.getElementById('editingIndex').value = i;
+  selectedEmoji = u.emoji;
+  selectedColor = u.color;
+  renderEmojiPicker();
+  renderColorPicker();
+  document.getElementById('uniformModal').classList.add('open');
+}
+
+function deleteUniform(i) {
+  if (!confirm(`ลบ "${uniforms[i].name}" ?`)) return;
+  uniforms.splice(i, 1);
+  localStorage.setItem('uniforms', JSON.stringify(uniforms));
+  renderUniformList();
+  renderDayRows();
+  renderToday();
+  renderWeekGrid();
+}
+
+function closeModal() {
+  document.getElementById('uniformModal').classList.remove('open');
+}
+
+function renderEmojiPicker() {
+  document.getElementById('emojiPicker').innerHTML = EMOJI_OPTIONS.map(e =>
+    `<div class="emoji-opt ${e===selectedEmoji?'selected':''}" onclick="pickEmoji('${e}')">${e}</div>`
+  ).join('');
+}
+
+function renderColorPicker() {
+  document.getElementById('colorPicker').innerHTML = COLOR_OPTIONS.map(c =>
+    `<div class="color-opt ${c===selectedColor?'selected':''}" style="background:${c}" onclick="pickColor('${c}')"></div>`
+  ).join('');
+}
+
+function pickEmoji(e) {
+  selectedEmoji = e;
+  renderEmojiPicker();
+}
+function pickColor(c) {
+  selectedColor = c;
+  renderColorPicker();
+}
+
+function saveUniform() {
+  const name = document.getElementById('uniName').value.trim();
+  const desc = document.getElementById('uniDesc').value.trim();
+  if (!name) { alert('กรุณาใส่ชื่อชุด'); return; }
+  const uni = { name, desc, emoji: selectedEmoji, color: selectedColor };
+  const idx = parseInt(document.getElementById('editingIndex').value);
+  if (idx === -1) uniforms.push(uni);
+  else uniforms[idx] = uni;
+  localStorage.setItem('uniforms', JSON.stringify(uniforms));
+  renderUniformList();
+  renderDayRows();
+  renderToday();
+  renderWeekGrid();
+  closeModal();
+}
+
+// ===== LINE =====
+function loadLineConfig() {
+  if (lineConfig.token)  document.getElementById('lineToken').value  = lineConfig.token;
+  if (lineConfig.userId) document.getElementById('lineUserId').value = lineConfig.userId;
+  document.getElementById('childName').value  = lineConfig.childName || 'น้องของขวัญ';
+  document.getElementById('notifyHour').value = lineConfig.hour ?? 6;
+  document.getElementById('notifyMin').value  = lineConfig.min  ?? 30;
+  document.getElementById('toggleWeekday').checked = lineConfig.weekday !== false;
+  document.getElementById('toggleWeekend').checked = !!lineConfig.weekend;
+}
+
+function saveLineConfig() {
+  lineConfig = {
+    token: document.getElementById('lineToken').value.trim(),
+    userId: document.getElementById('lineUserId').value.trim(),
+    childName: document.getElementById('childName').value.trim(),
+    hour: parseInt(document.getElementById('notifyHour').value),
+    min: parseInt(document.getElementById('notifyMin').value),
+    weekday: document.getElementById('toggleWeekday').checked,
+    weekend: document.getElementById('toggleWeekend').checked,
+    proxyUrl: document.getElementById('proxyUrl').value.trim(),
+  };
+  localStorage.setItem('lineConfig', JSON.stringify(lineConfig));
+  showStatus('lineStatus', 'success', '✅ บันทึกการตั้งค่าแล้ว');
+}
+
+function buildMessage(dow) {
+  const now = new Date();
+  const dateStr = `${now.getDate()} ${getMonthTh(now.getMonth())} ${now.getFullYear()+543}`;
+  let lines = [`🏫 แจ้งเตือนชุดโรงเรียน`, `วัน${DAY_NAMES_TH[dow]} ${dateStr}`, ``];
+  let allHoliday = true;
+  children.forEach(child => {
+    const uniIdx = child.schedule[dow];
+    if (uniIdx === -1 || uniIdx === undefined || !uniforms[uniIdx]) {
+      lines.push(`🏠 ${child.name} — วันหยุด`);
+    } else {
+      allHoliday = false;
+      const uni = uniforms[uniIdx];
+      lines.push(`${uni.emoji} ${child.name} ใส่ ${uni.name}`);
+      lines.push(`📝 ${uni.desc}`);
+    }
+    lines.push(``);
+  });
+  lines.push(`Good morning! 🌞`);
+  return lines.join('\n');
+}
+
+async function sendLine(message) {
+  const token = lineConfig.token;
+  const userId = lineConfig.userId;
+  const proxyUrl = lineConfig.proxyUrl;
+  if (!token || !userId) {
+    return { ok: false, msg: 'ยังไม่ได้ตั้งค่า Token หรือ User ID' };
+  }
+  try {
+    let res, data;
+    if (proxyUrl) {
+      // ส่งผ่าน Google Apps Script Proxy (แก้ปัญหา CORS)
+      res = await fetch(proxyUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ token, userId, message })
+      });
+      data = await res.json();
+      return data.ok ? { ok: true } : { ok: false, msg: data.msg || (data.result ? JSON.stringify(data.result) : 'ส่งไม่สำเร็จ') };
+    } else {
+      // ส่งตรง (ใช้เมื่อเปิดไฟล์ในเครื่อง)
+      res = await fetch('https://api.line.me/v2/bot/message/push', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ to: userId, messages: [{ type: 'text', text: message }] })
+      });
+      if (res.ok) return { ok: true };
+      const err = await res.json();
+      return { ok: false, msg: `Error: ${err.message || res.status}` };
+    }
+  } catch (e) {
+    return { ok: false, msg: `Network error: ${e.message}` };
+  }
+}
+
+async function testSend() {
+  saveLineConfig();
+  const dow = new Date().getDay();
+  const msg = buildMessage(dow);
+  showStatus('lineStatus', 'success', '⏳ กำลังส่ง...');
+  const result = await sendLine(msg);
+  if (result.ok) {
+    showStatus('lineStatus', 'success', '✅ ส่งข้อความสำเร็จ! เช็คใน Line ได้เลย');
+  } else {
+    showStatus('lineStatus', 'error', '❌ ' + result.msg);
+  }
+}
+
+async function sendLineNow() {
+  const cfg = JSON.parse(localStorage.getItem('lineConfig') || '{}');
+  if (!cfg.token || !cfg.userId) {
+    showStatus('homeStatus', 'error', '❌ กรุณาตั้งค่า Line ก่อนที่แท็บ "Line"');
+    return;
+  }
+  Object.assign(lineConfig, cfg);
+  const dow = new Date().getDay();
+  const msg = buildMessage(dow);
+  showStatus('homeStatus', 'success', '⏳ กำลังส่ง...');
+  const result = await sendLine(msg);
+  if (result.ok) {
+    showStatus('homeStatus', 'success', '✅ ส่ง Line เรียบร้อยแล้ว!');
+  } else {
+    showStatus('homeStatus', 'error', '❌ ' + (result.msg || result.error || 'ส่งไม่สำเร็จ กรุณาตรวจสอบ Token และ Proxy URL'));
+  }
+}
+
+// ===== AUTO NOTIFY =====
+function scheduleAutoNotify() {
+  const cfg = JSON.parse(localStorage.getItem('lineConfig') || '{}');
+  if (!cfg.token || !cfg.userId) return;
+
+  const now = new Date();
+  const target = new Date();
+  target.setHours(cfg.hour ?? 6, cfg.min ?? 30, 0, 0);
+
+  let delay = target - now;
+  if (delay < 0) delay += 86400000;
+
+  setTimeout(async () => {
+    const dow = new Date().getDay();
+    const isWeekday = dow >= 1 && dow <= 5;
+    const isWeekend = dow === 0 || dow === 6;
+    if ((isWeekday && cfg.weekday !== false) || (isWeekend && cfg.weekend)) {
+      Object.assign(lineConfig, cfg);
+      const msg = buildMessage(dow);
+      await sendLine(msg);
+    }
+    scheduleAutoNotify(); // ตั้งใหม่สำหรับวันถัดไป
+  }, delay);
+}
+
+// ===== UTILS =====
+function switchTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`sec-${name}`).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+function showStatus(id, type, msg) {
+  const el = document.getElementById(id);
+  el.className = `status-box ${type}`;
+  el.innerHTML = msg;
+  setTimeout(() => { el.style.display = 'none'; el.className = 'status-box'; }, 4000);
+}
+
+// ===== START =====
+init();
+scheduleAutoNotify();
+</script>
+</body>
+</html>
